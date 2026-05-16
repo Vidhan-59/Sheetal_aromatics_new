@@ -1,4 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { Resend } from "resend"
+
+const resend = new Resend(process.env.RESEND_API_KEY)
 
 export async function POST(request: NextRequest) {
   try {
@@ -58,52 +61,12 @@ Submitted at: ${new Date().toLocaleString()}
         emailContent = JSON.stringify(data, null, 2)
     }
 
-    // Option 1: Using Resend (recommended)
-    if (process.env.RESEND_API_KEY) {
-      const { Resend } = require("resend")
-      const resend = new Resend(process.env.RESEND_API_KEY)
-
-      await resend.emails.send({
-        from: "website@sheetalaromatics.com",
-        to: "sheetalaromatics@gmail.com",
-        subject: subject,
-        text: emailContent,
-      })
-    }
-    // Option 2: Using Nodemailer with Gmail
-    else if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
-      const nodemailer = require("nodemailer")
-
-      const transporter = nodemailer.createTransporter({
-        service: "gmail",
-        auth: {
-          user: process.env.GMAIL_USER,
-          pass: process.env.GMAIL_APP_PASSWORD,
-        },
-      })
-
-      await transporter.sendMail({
-        from: process.env.GMAIL_USER,
-        to: "sheetalaromatics@gmail.com",
-        subject: subject,
-        text: emailContent,
-      })
-    }
-    // Option 3: Using SendGrid
-    else if (process.env.SENDGRID_API_KEY) {
-      const sgMail = require("@sendgrid/mail")
-      sgMail.setApiKey(process.env.SENDGRID_API_KEY)
-
-      await sgMail.send({
-        to: "sheetalaromatics@gmail.com",
-        from: "website@sheetalaromatics.com",
-        subject: subject,
-        text: emailContent,
-      })
-    } else {
-      // Fallback: Log to console for development
-      console.log("Email would be sent:", { subject, emailContent })
-    }
+    await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: "sheetalaromatics@gmail.com",
+      subject: subject,
+      text: emailContent,
+    })
 
     return NextResponse.json({ success: true, message: "Email sent successfully" })
   } catch (error) {
